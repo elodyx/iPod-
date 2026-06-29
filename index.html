@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>iPod Classic</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --chassis-bg: linear-gradient(135deg, #2c2c2e 0%, #1c1c1e 50%, #111112 100%);
+            --chassis-border: #0a0a0a;
+            --wheel-bg: #1c1c1e;
+            --wheel-text: #aeaeb2;
+            --center-btn: #2c2c2e;
+            --screen-glass: #111;
+            
+            /* Clean Modern High-Contrast UI Theme */
+            --ui-bg: #ffffff;
+            --ui-text: #000000;
+            --ui-selected-bg: linear-gradient(to bottom, #3498db, #2980b9);
+            --ui-selected-text: #ffffff;
+            --ui-border: #d2d2d7;
+            --ui-accent: #8e8e93;
+        }
+
+        .chassis-silver {
+            --chassis-bg: linear-gradient(135deg, #d1d5db 0%, #9ca3af 50%, #6b7280 100%);
+            --chassis-border: #4b5563;
+            --wheel-bg: #ffffff;
+            --wheel-text: #8e8e93;
+            --center-btn: #e5e5ea;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        #ipod {
+            width: 100vw;
+            height: 100vh;
+            max-width: 380px;
+            max-height: 680px;
+            background: var(--chassis-bg);
+            border: 4px solid var(--chassis-border);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8), inset 0 2px 4px rgba(255,255,255,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 20px;
+            position: relative;
+        }
+
+        #screen-bezel {
+            width: 100%;
+            height: 46%;
+            background-color: var(--screen-glass);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.8), 0 1px 2px rgba(255,255,255,0.2);
+            margin-bottom: 25px;
+        }
+
+        #screen {
+            width: 100%;
+            height: 100%;
+            background-color: var(--ui-bg);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: var(--ui-text);
+            position: relative;
+        }
+
+        /* Real-Time Status Bar Layer */
+        #status-bar {
+            height: 24px;
+            background: linear-gradient(to bottom, #f2f2f7, #e5e5ea);
+            border-bottom: 1px solid var(--ui-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            z-index: 10;
+        }
+
+        #status-battery {
+            width: 20px;
+            height: 10px;
+            border: 1px solid #333;
+            border-radius: 2px;
+            position: relative;
+            background: #4cd964;
+        }
+        #status-battery::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 2px;
+            width: 2px;
+            height: 4px;
+            background: #333;
+        }
+
+        #screen-body {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Responsive Layout Grid Engine */
+        .split-view {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .split-left {
+            width: 50%;
+            height: 100%;
+            border-right: 1px solid var(--ui-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .split-right {
+            width: 50%;
+            height: 100%;
+            background-color: #f8f9fa;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .split-art-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .split-fallback-panel {
+            font-size: 44px;
+            opacity: 0.15;
+        }
+
+        .menu-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-header {
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            background: linear-gradient(to bottom, #ffffff, #eaeaea);
+            border-bottom: 1px solid var(--ui-border);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Simplified Direct-Click Interactive Rows */
+        .menu-item {
+            padding: 9px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .menu-item:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        .menu-item.selected {
+            background: var(--ui-selected-bg);
+            color: var(--ui-selected-text);
+        }
+
+        .menu-item.dragging {
+            opacity: 0.4;
+            background-color: rgba(0, 0, 0, 0.1);
+            border: 1px dashed var(--ui-accent);
+        }
+
+        .menu-container .menu-list [draggable="true"] {
+            cursor: grab;
+        }
+
+        .menu-container .menu-list [draggable="true"]:active {
+            cursor: grabbing;
+        }
+
+        .menu-item-chevron {
+            font-size: 11px;
+            font-weight: bold;
+            opacity: 0.7;
+        }
+
+        /* Advanced 3D Cover Flow Display Environment */
+        .coverflow-window {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .coverflow-stage {
+            flex: 1;
+            position: relative;
+            perspective: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .coverflow-slider {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .coverflow-card {
+            width: 115px;
+            height: 115px;
+            position: relative;
+            margin: 0 -35px;
+            transition: transform 0.25s, opacity 0.25s, z-index 0.25s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            -webkit-box-reflect: below 2px linear-gradient(transparent, transparent 65%, rgba(255,255,255,0.15));
+        }
+
+        .coverflow-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            background: #222;
+        }
+
+        /* Real-Time Live Data Cover Flow Footer */
+        .coverflow-footer {
+            min-height: 62px;
+            background: #000;
+            color: #fff;
+            text-align: center;
+            padding: 6px 12px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-top: 1px solid #222;
+        }
+        .coverflow-title { font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .coverflow-sub { font-size: 10px; color: #aaa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        /* Integrated Cover Flow Live Timeline */
+        .coverflow-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 5px;
+        }
+        .cf-time { font-size: 9px; font-weight: bold; color: #8e8e93; width: 26px; }
+        .cf-timeline-track {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .cf-timeline-fill {
+            width: 0%;
+            height: 100%;
+            background: #3498db;
+        }
+
+        /* Traditional Now Playing Configuration Display */
+        .nowplaying-view {
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, #ffffff, #f2f2f7);
+        }
+
+        .nowplaying-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .nowplaying-art {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border: 1px solid var(--ui-border);
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            background: #e5e5ea;
+        }
+
+        .nowplaying-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+        .np-title { font-size: 14px; font-weight: 800; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .np-artist, .np-album { font-size: 11px; font-weight: 600; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .nowplaying-playback-timeline {
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        .timeline-track {
+            width: 100%;
+            height: 12px;
+            border: 1px solid var(--ui-accent);
+            border-radius: 3px;
+            background: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timeline-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to bottom, #54a0ff, #00d2d3);
+        }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: bold;
+            margin-top: 4px;
+            color: #333;
+        }
+
+        /* Native Modals and Sheets Input System Overlay */
+        #ipod-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--ui-bg);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            color: var(--ui-text);
+        }
+
+        .modal-body {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .modal-row { display: flex; flex-direction: column; gap: 2px; }
+        .modal-row label { font-size: 10px; font-weight: bold; color: #555; text-transform: uppercase; }
+        .modal-row input, .modal-row select {
+            border: 1px solid var(--ui-border);
+            padding: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            background: #f8f9fa;
+        }
+
+        .modal-action-bar {
+            height: 40px;
+            border-top: 1px solid var(--ui-border);
+            display: flex;
+        }
+        .modal-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-btn.selected {
+            background: var(--ui-selected-bg);
+            color: var(--ui-selected-text);
+        }
+
+        /* High-Fidelity Mechanical Click Wheel Setup */
+        #click-wheel {
+            width: 215px;
+            height: 215px;
+            background: var(--wheel-bg);
+            border-radius: 50%;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.15), 0 10px 25px rgba(0,0,0,0.3);
+            position: relative;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-label {
+            position: absolute;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--wheel-text);
+            cursor: pointer;
+            letter-spacing: -0.5px;
+            padding: 12px;
+        }
+        #w-menu { top: 4px; }
+        #w-forward { right: 4px; }
+        #w-backward { left: 4px; }
+        #w-playpause { bottom: 4px; }
+
+        #center-button {
+            width: 76px;
+            height: 76px;
+            background: var(--center-btn);
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2), inset 0 1px 1px rgba(255,255,255,0.4);
+            cursor: pointer;
+            z-index: 10;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        #center-button:active {
+            background: #b5b5ba;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ipod">
+        <div id="screen-bezel">
+            <div id="screen">
+                <div id="status-bar">
+                    <span id="status-mode">iPod</span>
+                    <span id="status-icon">■</span>
+                    <span id="status-time">--:-- --</span>
+                    <div id="status-battery"></div>
+                </div>
+                
+                <div id="screen-body"></div>
+
+                <div id="ipod-modal">
+                    <div class="menu-header" id="modal-title">Edit Parameters</div>
+                    <div class="modal-body" id="modal-fields"></div>
+                    <div class="modal-action-bar">
+                        <div class="modal-btn" id="m-btn-cancel">Cancel</div>
+                        <div class="modal-btn" id="m-btn-save">Save</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="click-wheel">
+            <div class="wheel-label" id="w-menu">MENU</div>
+            <div class="wheel-label" id="w-forward">▶▶|</div>
+            <div class="wheel-label" id="w-backward">|◀◀</div>
+            <div class="wheel-label" id="w-playpause">▶||</div>
+            <div id="center-button"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Structured Persistent Engine Database Infrastructure ---
+        const SYSTEM_DB_NAME = 'iPodClassic_CoreStorageEngine';
+        const SYSTEM_DB_VERSION = 1;
+        let storageIndexedDb = null;
+
+        function initializeStorageDatabase() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(SYSTEM_DB_NAME, SYSTEM_DB_VERSION);
+                req.onerror = (err) => reject(err);
+                req.onsuccess = (e) => { storageIndexedDb = e.target.result; resolve(storageIndexedDb); };
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if(!db.objectStoreNames.contains('playlists')) {
+                        db.createObjectStore('playlists', { keyPath: 'id', autoIncrement: true });
+                    }
+                    if(!db.objectStoreNames.contains('tracks')) {
+                        db.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+            });
+        }
+
+        // --- Core Internal Media Driver Module ---
+        const audioEngineContext = new Audio();
+        let hapticAudioModule = null;
+
+        function fireSystemDeviceHapticTick() {
+            if ('vibrate' in navigator) { try { navigator.vibrate(5); } catch(e){} }
+            try {
+                if(!hapticAudioModule) hapticAudioModule = new (window.AudioContext || window.webkitAudioContext)();
+                if(hapticAudioModule.state === 'suspended') hapticAudioModule.resume();
+                
+                const osc = hapticAudioModule.createOscillator();
+                const nodeGain = hapticAudioModule.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1500, hapticAudioModule.currentTime);
+                nodeGain.gain.setValueAtTime(0.03, hapticAudioModule.currentTime);
+                nodeGain.gain.exponentialRampToValueAtTime(0.001, hapticAudioModule.currentTime + 0.004);
+                osc.connect(nodeGain);
+                nodeGain.connect(hapticAudioModule.destination);
+                osc.start();
+                osc.stop(hapticAudioModule.currentTime + 0.004);
+            } catch(e){}
+        }
+
+        // --- Live Phone System Real-Time Clock Sync ---
+        function runSystemSynchronizedClock() {
+            const timeSpan = document.getElementById('status-time');
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            timeSpan.innerText = `${hours}:${minutes} ${ampm}`;
+        }
+        setInterval(runSystemSynchronizedClock, 1000);
+
+        // --- Application Engine Core Local Device States ---
+        const DeviceState = {
+            currentMenu: 'main',
+            historyStack: [],
+            menuItems: [],
+            selectedIndex: 0,
+            
+            playlists: [],
+            tracks: [],
+            workingSubset: [],
+            
+            selectedPlaylistId: null,
+            activeTrackIndex: -1,
+            audioObjectURLHandle: null,
+            
+            modalActive: false,
+            modalFocusIdx: 1, 
+            modalType: '',
+            modalPayloadId: null,
+            
+            wheelTracking: false,
+            wheelStartAngle: 0,
+            wheelCumAngle: 0,
+            wheelStepThreshold: 0.32, // Adjusted for cleaner rotation response
+            
+            touchXStart: 0,
+            draggedIndex: undefined,
+            fallbackArtSvg: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23b2bec3"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="40" fill="%23636e72">💿</text></svg>'
+        };
+
+        function routeToScreenView(target, saveHistory = true) {
+            if (saveHistory) {
+                DeviceState.historyStack.push({ menu: DeviceState.currentMenu, index: DeviceState.selectedIndex });
+            }
+            DeviceState.currentMenu = target;
+            DeviceState.selectedIndex = 0;
+            renderDisplayRouter();
+        }
+
+        function stepBackHierarchy() {
+            fireSystemDeviceHapticTick();
+            if (DeviceState.modalActive) { closeModalOverlay(); return; }
+            if (DeviceState.historyStack.length > 0) {
+                const historicalState = DeviceState.historyStack.pop();
+                DeviceState.currentMenu = historicalState.menu;
+                DeviceState.selectedIndex = historicalState.index;
+                renderDisplayRouter();
+            }
+        }
+
+        // --- View Compilation Routing Architecture ---
+        function renderDisplayRouter() {
+            if(DeviceState.modalActive) return;
+            const container = document.getElementById('screen-body');
+            container.innerHTML = '';
+            
+            const current = DeviceState.currentMenu;
+            document.getElementById('status-mode').innerText = current === 'main' ? 'iPod' : current.toUpperCase();
+
+            if (current === 'main') {
+                DeviceState.menuItems = ['Music', 'Cover Flow', 'Customization', 'Developer Tools'];
+                compileSplitScreenView(container, 'iPod Classic');
+            }
+            else if (current === 'music') {
+                DeviceState.menuItems = ['Playlists', 'All Songs'];
+                compileSplitScreenView(container, 'Music');
+            }
+            else if (current === 'customization') {
+                DeviceState.menuItems = ['Silver Anodized', 'Charcoal Black'];
+                compileStandardListView(container, 'Chassis Theme Style');
+            }
+            else if (current === 'developer-tools') {
+                DeviceState.menuItems = ['Add Mock Library Data', 'Clear System Databases'];
+                compileStandardListView(container, 'System Tools');
+            }
+            else if (current === 'playlists') {
+                DeviceState.menuItems = DeviceState.playlists.map(p => p.name);
+                DeviceState.menuItems.push('[Manage Playlists]');
+                compileStandardListView(container, 'Playlists');
+            }
+            else if (current === 'playlist-options') {
+                DeviceState.menuItems = ['View Tracks', 'Change Details', 'Delete Playlist'];
+                compileStandardListView(container, 'Playlist Options');
+            }
+            else if (current === 'playlist-tracks') {
+                DeviceState.menuItems = DeviceState.workingSubset.map(t => t.title);
+                if(DeviceState.menuItems.length === 0) DeviceState.menuItems = ['[No Tracks Added]'];
+                compileStandardListView(container, 'Playlist Tracks');
+            }
+            else if (current === 'songs') {
+                DeviceState.menuItems = DeviceState.tracks.map(t => `${t.title} - ${t.artist}`);
+                DeviceState.menuItems.push('[Import New Track]');
+                compileStandardListView(container, 'All Songs');
+            }
+            else if (current === 'song-options') {
+                DeviceState.menuItems = ['Play Now', 'Edit Metadata / Art', 'Delete Track File'];
+                compileStandardListView(container, 'Track Options');
+            }
+            else if (current === 'coverflow') {
+                compileCoverFlowInterface(container);
+            }
+            else if (current === 'nowplaying') {
+                compileNowPlayingInterface(container);
+            }
+        }
+
+        // Split Layout Compilers (Left Text Menu, Right Dynamic Cover Preview)
+        function compileSplitScreenView(targetDom, titleText) {
+            const splitWrapper = document.createElement('div');
+            splitWrapper.className = 'split-view';
+
+            const leftPane = document.createElement('div');
+            leftPane.className = 'split-left';
+            
+            const header = document.createElement('div');
+            header.className = 'menu-header';
+            header.innerText = titleText;
+            leftPane.appendChild(header);
+
+            const ul = document.createElement('div');
+            ul.className = 'menu-list';
+
+            DeviceState.menuItems.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `menu-item ${idx === DeviceState.selectedIndex ? 'selected' : ''}`;
+                row.innerHTML = `<span>${item}</span><span class="menu-item-chevron">&gt;</span>`;
+                
+                // Enhanced Simplified Tap Navigation Support
+                row.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    DeviceState.selectedIndex = idx;
+                    handlePrimarySelectAction();
+                });
+                ul.appendChild(row);
+            });
+            leftPane.appendChild(ul);
+
+            const rightPane = document.createElement('div');
+            rightPane.className = 'split-right';
+
+            let resolvedImageSrc = null;
+            if (DeviceState.currentMenu === 'main' && DeviceState.tracks.length > 0) {
+                const targetArtTrack = DeviceState.tracks[DeviceState.selectedIndex % DeviceState.tracks.length];
+                if(targetArtTrack && targetArtTrack.artData) resolvedImageSrc = targetArtTrack.artData;
+            } else if (DeviceState.currentMenu === 'music' && DeviceState.playlists.length > 0) {
+                const targetPl = DeviceState.playlists[DeviceState.selectedIndex % DeviceState.playlists.length];
+                if(targetPl && targetPl.artData) resolvedImageSrc = targetPl.artData;
+            }
+
+            if(resolvedImageSrc) {
+                const img = document.createElement('img');
+                img.className = 'split-art-preview';
+                img.src = resolvedImageSrc;
+                rightPane.appendChild(img);
+            } else {
+                const fallback = document.createElement('div');
+                fallback.className = 'split-fallback-panel';
+                fallback.innerText = '♫';
+                rightPane.appendChild(fallback);
+            }
+
+            splitWrapper.appendChild(leftPane);
+            splitWrapper.appendChild(rightPane);
+            targetDom.appendChild(splitWrapper);
+        }
+
+        function compileStandardListView(targetDom, titleText) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'menu-container';
+
+            const header = document.createElement('div');
+            header.className = 'menu-header';
+            header.innerText = titleText;
+            wrapper.appendChild(header);
+
+            const ul = document.createElement('div');
+            ul.className = 'menu-list';
+
+            DeviceState.menuItems.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `menu-item ${idx === DeviceState.selectedIndex ? 'selected' : ''}`;
+                row.innerHTML = `<span>${item}</span><span class="menu-item-chevron">&gt;</span>`;
+                
+                // Drag and Drop support for Songs list rearrangement
+                if (DeviceState.currentMenu === 'songs' && idx < DeviceState.tracks.length) {
+                    row.setAttribute('draggable', 'true');
+                    
+                    row.addEventListener('dragstart', (e) => {
+                        DeviceState.draggedIndex = idx;
+                        row.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+                    
+                    row.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                    });
+                    
+                    row.addEventListener('drop', async (e) => {
+                        e.preventDefault();
+                        const fromIdx = DeviceState.draggedIndex;
+                        const toIdx = idx;
+                        if (fromIdx !== undefined && fromIdx !== toIdx) {
+                            const targetTrack = DeviceState.tracks[fromIdx];
+                            DeviceState.tracks.splice(fromIdx, 1);
+                            DeviceState.tracks.splice(toIdx, 0, targetTrack);
+                            
+                            await saveTracksOrderToIndexedDB();
+                            renderDisplayRouter();
+                        }
+                    });
+                    
+                    row.addEventListener('dragend', () => {
+                        row.classList.remove('dragging');
+                    });
+                }
+
+                // Simplified Direct Tap Access Configuration
+                row.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    DeviceState.selectedIndex = idx;
+                    handlePrimarySelectAction();
+                });
+                ul.appendChild(row);
+                if(idx === DeviceState.selectedIndex) {
+                    setTimeout(() => row.scrollIntoView({ block: 'nearest' }), 0);
+                }
+            });
+
+            wrapper.appendChild(ul);
+            targetDom.appendChild(wrapper);
+        }
+
+        // --- Save Drag/Drop Order Array to IndexedDB ---
+        function saveTracksOrderToIndexedDB() {
+            return new Promise((resolve) => {
+                if (!storageIndexedDb) return resolve();
+                const tx = storageIndexedDb.transaction(['tracks'], 'readwrite');
+                const store = tx.objectStore('tracks');
+                DeviceState.tracks.forEach((track, index) => {
+                    track.sortOrder = index;
+                    store.put(track);
+                });
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        // --- Cover Flow Architecture Matrix Engine ---
+        function compileCoverFlowInterface(targetDom) {
+            const win = document.createElement('div');
+            win.className = 'coverflow-window';
+
+            const stage = document.createElement('div');
+            stage.className = 'coverflow-stage';
+
+            const slider = document.createElement('div');
+            slider.className = 'coverflow-slider';
+
+            const dataset = DeviceState.tracks.length > 0 ? DeviceState.tracks : [{title: 'No Audio Tracks', artist: 'Import Music Via All Songs Menu', artData: null}];
+            
+            dataset.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'coverflow-card';
+                
+                const img = document.createElement('img');
+                img.className = 'coverflow-img';
+                img.src = item.artData || DeviceState.fallbackArtSvg;
+                
+                card.appendChild(img);
+                slider.appendChild(card);
+
+                // Direct Tap to select or start track execution
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (DeviceState.selectedIndex === idx && DeviceState.tracks.length > 0) {
+                        DeviceState.workingSubset = [...DeviceState.tracks];
+                        initializePlaybackExecution(idx);
+                        routeToScreenView('nowplaying');
+                    } else {
+                        DeviceState.selectedIndex = idx;
+                        fireSystemDeviceHapticTick();
+                        recalculate3DCoverflowVectors(slider, dataset.length);
+                        refreshCoverFlowFooterMetadata(dataset[idx]);
+                    }
+                });
+            });
+
+            stage.appendChild(slider);
+            win.appendChild(stage);
+
+            const footer = document.createElement('div');
+            footer.className = 'coverflow-footer';
+            win.appendChild(footer);
+            targetDom.appendChild(win);
+
+            // Left/Right Touch Swiping Logic
+            stage.addEventListener('touchstart', (e) => { DeviceState.touchXStart = e.touches[0].clientX; }, {passive: true});
+            stage.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].clientX - DeviceState.touchXStart;
+                if (Math.abs(diff) > 35) {
+                    const step = diff > 0 ? -1 : 1;
+                    let target = DeviceState.selectedIndex + step;
+                    if(target >= 0 && target < dataset.length) {
+                        DeviceState.selectedIndex = target;
+                        fireSystemDeviceHapticTick();
+                        recalculate3DCoverflowVectors(slider, dataset.length);
+                        refreshCoverFlowFooterMetadata(dataset[target]);
+                    }
+                }
+            }, {passive: true});
+
+            recalculate3DCoverflowVectors(slider, dataset.length);
+            refreshCoverFlowFooterMetadata(dataset[DeviceState.selectedIndex]);
+        }
+
+        function refreshCoverFlowFooterMetadata(activeItem) {
+            const footer = document.querySelector('.coverflow-footer');
+            if(!footer) return;
+
+            if(!activeItem || activeItem.title === 'No Audio Tracks') {
+                footer.innerHTML = `
+                    <div class="coverflow-title">No Audio Tracks</div>
+                    <div class="coverflow-sub">Import music via All Songs Menu</div>
+                `;
+                return;
+            }
+
+            // Checks if current highlighted track is active audio engine context
+            const isThisPlaying = DeviceState.workingSubset[DeviceState.activeTrackIndex]?.id === activeItem.id;
+            
+            footer.innerHTML = `
+                <div class="coverflow-title">${activeItem.title}</div>
+                <div class="coverflow-sub">${activeItem.artist}</div>
+                <div class="coverflow-progress-container" id="cf-progress-row" style="display: ${isThisPlaying ? 'flex' : 'none'};">
+                    <span class="cf-time" id="cf-cur-time">0:00</span>
+                    <div class="cf-timeline-track"><div class="cf-timeline-fill" id="cf-progress-bar"></div></div>
+                    <span class="cf-time" id="cf-total-time">0:00</span>
+                </div>
+            `;
+        }
+
+        function recalculate3DCoverflowVectors(sliderElement, total) {
+            const cards = sliderElement.querySelectorAll('.coverflow-card');
+            const centerIdx = DeviceState.selectedIndex;
+            const stepOffset = -centerIdx * 55; 
+            
+            sliderElement.style.transform = `translateX(${stepOffset}px)`;
+
+            cards.forEach((card, idx) => {
+                if (idx === centerIdx) {
+                    card.style.transform = `translateX(0) rotateY(0deg) scale(1.2) translateZ(40px)`;
+                    card.style.zIndex = 50;
+                    card.style.opacity = '1';
+                } else if (idx < centerIdx) {
+                    const dist = centerIdx - idx;
+                    card.style.transform = `translateX(${dist * 20}px) rotateY(60deg) scale(0.85)`;
+                    card.style.zIndex = 20 - dist;
+                    card.style.opacity = dist > 3 ? '0' : '0.7';
+                } else {
+                    const dist = idx - centerIdx;
+                    card.style.transform = `translateX(${-dist * 20}px) rotateY(-60deg) scale(0.85)`;
+                    card.style.zIndex = 20 - dist;
+                    card.style.opacity = dist > 3 ? '0' : '0.7';
+                }
+            });
+        }
+
+        function compileNowPlayingInterface(targetDom) {
+            const activeTrack = DeviceState.workingSubset[DeviceState.activeTrackIndex] || DeviceState.tracks[0];
+            const view = document.createElement('div');
+            view.className = 'nowplaying-view';
+
+            if(!activeTrack) {
+                view.innerHTML = '<div class="menu-header" style="text-align:center;">No Tracks Loaded</div>';
+                targetDom.appendChild(view);
+                return;
+            }
+
+            const currentSec = audioEngineContext.currentTime || 0;
+            const totalSec = audioEngineContext.duration || 0;
+            const fillPct = totalSec > 0 ? (currentSec / totalSec) * 100 : 0;
+
+            function formatClockSeconds(secs) {
+                if(isNaN(secs) || secs < 0) return "0:00";
+                return `${Math.floor(secs / 60)}:${Math.floor(secs % 60).toString().padStart(2, '0')}`;
+            }
+
+            view.innerHTML = `
+                <div class="menu-header" style="text-align:center; background:none; border:none; padding:0; font-size:11px;">
+                    Now Playing (${DeviceState.activeTrackIndex + 1} of ${DeviceState.workingSubset.length})
+                </div>
+                <div class="nowplaying-meta-row">
+                    <img class="nowplaying-art" src="${activeTrack.artData || DeviceState.fallbackArtSvg}">
+                    <div class="nowplaying-info">
+                        <div class="np-title">${activeTrack.title}</div>
+                        <div class="np-artist">${activeTrack.artist}</div>
+                        <div class="np-album">${activeTrack.album || 'Local Library Data'}</div>
+                    </div>
+                </div>
+                <div class="nowplaying-playback-timeline">
+                    <div class="timeline-track">
+                        <div class="timeline-fill" style="width: ${fillPct}%;"></div>
+                    </div>
+                    <div class="timeline-labels">
+                        <span>${formatClockSeconds(currentSec)}</span>
+                        <span>${formatClockSeconds(totalSec)}</span>
+                    </div>
+                </div>
+            `;
+            targetDom.appendChild(view);
+        }
+
+        // --- Real-Time Interface Sync Animation Loop ---
+        setInterval(() => {
+            const cur = audioEngineContext.currentTime || 0;
+            const dur = audioEngineContext.duration || 0;
+            const progressPct = dur > 0 ? (cur / dur) * 100 : 0;
+
+            function timeFormat(s) {
+                if(isNaN(s) || s < 0) return "0:00";
+                return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
+            }
+
+            // Sync Timeline inside Now Playing View
+            if (DeviceState.currentMenu === 'nowplaying') {
+                const fill = document.querySelector('.timeline-fill');
+                const labels = document.querySelectorAll('.timeline-labels span');
+                if (fill && labels.length === 2) {
+                    fill.style.width = `${progressPct}%`;
+                    labels[0].innerText = timeFormat(cur);
+                    labels[1].innerText = timeFormat(dur);
+                }
+            }
+            
+            // Sync Timeline inside Cover Flow view screen
+            if (DeviceState.currentMenu === 'coverflow') {
+                const cfProgressRow = document.getElementById('cf-progress-row');
+                const activeCflowTrack = DeviceState.tracks[DeviceState.selectedIndex];
+                const activeEngineTrack = DeviceState.workingSubset[DeviceState.activeTrackIndex];
+
+                if(cfProgressRow && activeCflowTrack && activeEngineTrack && activeCflowTrack.id === activeEngineTrack.id) {
+                    cfProgressRow.style.display = 'flex';
+                    const cfFill = document.getElementById('cf-progress-bar');
+                    const cfCur = document.getElementById('cf-cur-time');
+                    const cfTotal = document.getElementById('cf-total-time');
+                    
+                    if(cfFill) cfFill.style.width = `${progressPct}%`;
+                    if(cfCur) cfCur.innerText = timeFormat(cur);
+                    if(cfTotal) cfTotal.innerText = timeFormat(dur);
+                } else if(cfProgressRow) {
+                    cfProgressRow.style.display = 'none';
+                }
+            }
+        }, 300);
+
+        // --- User Selection Event Mapping Framework ---
+        function handlePrimarySelectAction() {
+            fireSystemDeviceHapticTick();
+            if (DeviceState.modalActive) {
+                if(DeviceState.modalFocusIdx === 0) closeModalOverlay();
+                else commitModalInputEntry();
+                return;
+            }
+
+            const current = DeviceState.currentMenu;
+            const index = DeviceState.selectedIndex;
+            const selection = DeviceState.menuItems[index];
+
+            if (current === 'main') {
+                if(selection === 'Music') routeToScreenView('music');
+                else if(selection === 'Cover Flow') routeToScreenView('coverflow');
+                else if(selection === 'Customization') routeToScreenView('customization');
+                else if(selection === 'Developer Tools') routeToScreenView('developer-tools');
+            }
+            else if (current === 'music') {
+                if(selection === 'Playlists') routeToScreenView('playlists');
+                else if(selection === 'All Songs') routeToScreenView('songs');
+            }
+            else if (current === 'customization') {
+                const ipod = document.getElementById('ipod');
+                if(selection === 'Silver Anodized') ipod.classList.add('chassis-silver');
+                else if(selection === 'Charcoal Black') ipod.classList.remove('chassis-silver');
+            }
+            else if (current === 'developer-tools') {
+                if(selection === 'Add Mock Library Data') seedMockAssetEngine();
+                else if(selection === 'Clear System Databases') purgeApplicationEngineData();
+            }
+            else if (current === 'playlists') {
+                if(selection === '[Manage Playlists]') {
+                    openModalOverlay('create-playlist');
+                } else {
+                    const selectedPl = DeviceState.playlists[index];
+                    if(!selectedPl) return;
+                    DeviceState.selectedPlaylistId = selectedPl.id;
+                    DeviceState.workingSubset = DeviceState.tracks.filter(t => t.playlistId === selectedPl.id);
+                    routeToScreenView('playlist-options');
+                }
+            }
+            else if (current === 'playlist-options') {
+                if(selection === 'View Tracks') routeToScreenView('playlist-tracks');
+                else if(selection === 'Change Details') openModalOverlay('edit-playlist', DeviceState.selectedPlaylistId);
+                else if(selection === 'Delete Playlist') erasePlaylistBlock(DeviceState.selectedPlaylistId);
+            }
+            else if (current === 'playlist-tracks') {
+                if(DeviceState.workingSubset.length === 0) return;
+                initializePlaybackExecution(index);
+                routeToScreenView('nowplaying');
+            }
+            else if (current === 'songs') {
+                if(selection === '[Import New Track]') {
+                    openModalOverlay('import-track');
+                } else {
+                    if(DeviceState.tracks.length === 0) return;
+                    DeviceState.modalPayloadId = DeviceState.tracks[index].id;
+                    routeToScreenView('song-options');
+                }
+            }
+            else if (current === 'song-options') {
+                if(selection === 'Play Now') {
+                    DeviceState.workingSubset = [...DeviceState.tracks];
+                    const trackingIdx = DeviceState.workingSubset.findIndex(t => t.id === DeviceState.modalPayloadId);
+                    initializePlaybackExecution(trackingIdx >= 0 ? trackingIdx : 0);
+                    routeToScreenView('nowplaying');
+                }
+                else if(selection === 'Edit Metadata / Art') openModalOverlay('edit-track', DeviceState.modalPayloadId);
+                else if(selection === 'Delete Track File') eraseTrackFileRecord(DeviceState.modalPayloadId);
+            }
+        }
+
+        // --- Core Audio Playback Operations ---
+        function syncNativeMediaSessionDrivers(track) {
+            if ('mediaSession' in navigator && track) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.title,
+                    artist: track.artist,
+                    album: track.album || 'iPod Collection',
+                    artwork: [{ src: track.artData || DeviceState.fallbackArtSvg, sizes: '300x300', type: 'image/png' }]
+                });
+                navigator.mediaSession.setActionHandler('play', togglePlaybackStateDriver);
+                navigator.mediaSession.setActionHandler('pause', togglePlaybackStateDriver);
+                navigator.mediaSession.setActionHandler('previoustrack', () => jumpPlaybackOffset(-1));
+                navigator.mediaSession.setActionHandler('nexttrack', () => jumpPlaybackOffset(1));
+            }
+        }
+
+        function initializePlaybackExecution(idx) {
+            if(idx < 0 || idx >= DeviceState.workingSubset.length) return;
+            DeviceState.activeTrackIndex = idx;
+            const track = DeviceState.workingSubset[idx];
+
+            if(DeviceState.audioObjectURLHandle) URL.revokeObjectURL(DeviceState.audioObjectURLHandle);
+
+            DeviceState.audioObjectURLHandle = URL.createObjectURL(track.audioBlob);
+            audioEngineContext.src = DeviceState.audioObjectURLHandle;
+            audioEngineContext.play().catch(()=>{});
+            document.getElementById('status-icon').innerText = '▶';
+            
+            syncNativeMediaSessionDrivers(track);
+        }
+
+        function togglePlaybackStateDriver() {
+            fireSystemDeviceHapticTick();
+            if(DeviceState.workingSubset.length === 0 && DeviceState.tracks.length > 0) {
+                DeviceState.workingSubset = [...DeviceState.tracks];
+            }
+            if(DeviceState.workingSubset.length === 0) return;
+            if(DeviceState.activeTrackIndex === -1) { initializePlaybackExecution(0); return; }
+
+            if(audioEngineContext.paused) {
+                audioEngineContext.play().catch(()=>{});
+                document.getElementById('status-icon').innerText = '▶';
+            } else {
+                audioEngineContext.pause();
+                document.getElementById('status-icon').innerText = '❚❚';
+            }
+            renderDisplayRouter();
+        }
+
+        function jumpPlaybackOffset(direction) {
+            fireSystemDeviceHapticTick();
+            if(DeviceState.workingSubset.length === 0) return;
+            let target = DeviceState.activeTrackIndex + direction;
+            if(target >= DeviceState.workingSubset.length) target = 0;
+            if(target < 0) target = DeviceState.workingSubset.length - 1;
+            initializePlaybackExecution(target);
+            renderDisplayRouter();
+        }
+
+        audioEngineContext.addEventListener('ended', () => jumpPlaybackOffset(1));
+
+        // --- Interactive Configuration Forms Sheet Overlay ---
+        function openModalOverlay(type, targetRecordId = null) {
+            DeviceState.modalActive = true;
+            DeviceState.modalType = type;
+            DeviceState.modalPayloadId = targetRecordId;
+            DeviceState.modalFocusIdx = 1; 
+
+            const overlay = document.getElementById('ipod-modal');
+            const title = document.getElementById('modal-title');
+            const frame = document.getElementById('modal-fields');
+
+            frame.innerHTML = '';
+            overlay.style.display = 'flex';
+
+            if (type === 'create-playlist') {
+                title.innerText = 'New Playlist';
+                frame.innerHTML = `
+                    <div class="modal-row"><label>Playlist Name</label><input type="text" id="m-field-plname" placeholder="Favorites 2026"></div>
+                    <div class="modal-row"><label>Custom Cover Image</label><input type="file" id="m-field-plart" accept="image/*"></div>
+                `;
+            }
+            else if (type === 'import-track') {
+                title.innerText = 'Import MP3 Track';
+                let playlistOptions = '<option value="none">None (Global Unassigned)</option>';
+                DeviceState.playlists.forEach(pl => { playlistOptions += `<option value="${pl.id}">${pl.name}</option>`; });
+
+                frame.innerHTML = `
+                    <div class="modal-row"><label>Track File (.mp3)</label><input type="file" id="m-field-tkaudio" accept="audio/mpeg, audio/mp3"></div>
+                    <div class="modal-row"><label>Track Title</label><input type="text" id="m-field-tktitle" placeholder="Song Title"></div>
+                    <div class="modal-row"><label>Artist</label><input type="text" id="m-field-tkartist" placeholder="Artist Name"></div>
+                    <div class="modal-row"><label>Album Name</label><input type="text" id="m-field-tkalbum" placeholder="Album Title"></div>
+                    <div class="modal-row"><label>Assign to Playlist</label><select id="m-field-tkplaylist">${playlistOptions}</select></div>
+                    <div class="modal-row"><label>Cover Photo</label><input type="file" id="m-field-tkart" accept="image/*"></div>
+                `;
+            }
+            else if (type === 'edit-playlist') {
+                title.innerText = 'Modify Playlist';
+                const currentPl = DeviceState.playlists.find(p => p.id === targetRecordId);
+                frame.innerHTML = `
+                    <div class="modal-row"><label>Playlist Name</label><input type="text" id="m-field-plname" value="${currentPl ? currentPl.name : ''}"></div>
+                    <div class="modal-row"><label>Replace Cover Image</label><input type="file" id="m-field-plart" accept="image/*"></div>
+                `;
+            }
+            else if (type === 'edit-track') {
+                title.innerText = 'Edit Track Asset';
+                const currentTrack = DeviceState.tracks.find(t => t.id === targetRecordId);
+                let playlistOptions = '<option value="none">None (Global Unassigned)</option>';
+                DeviceState.playlists.forEach(pl => {
+                    const isAssigned = currentTrack && currentTrack.playlistId === pl.id;
+                    playlistOptions += `<option value="${pl.id}" ${isAssigned ? 'selected' : ''}>${pl.name}</option>`;
+                });
+
+                frame.innerHTML = `
+                    <div class="modal-row"><label>Track Title</label><input type="text" id="m-field-tktitle" value="${currentTrack ? currentTrack.title : ''}"></div>
+                    <div class="modal-row"><label>Artist</label><input type="text" id="m-field-tkartist" value="${currentTrack ? currentTrack.artist : ''}"></div>
+                    <div class="modal-row"><label>Album Name</label><input type="text" id="m-field-tkalbum" value="${currentTrack ? currentTrack.album || '' : ''}"></div>
+                    <div class="modal-row"><label>Assigned Playlist Context</label><select id="m-field-tkplaylist">${playlistOptions}</select></div>
+                    <div class="modal-row"><label>Replace Track Art</label><input type="file" id="m-field-tkart" accept="image/*"></div>
+                `;
+            }
+            refreshModalActionBarUI();
+        }
+
+        function closeModalOverlay() {
+            DeviceState.modalActive = false;
+            document.getElementById('ipod-modal').style.display = 'none';
+            renderDisplayRouter();
+        }
+
+        function refreshModalActionBarUI() {
+            const cBtn = document.getElementById('m-btn-cancel');
+            const sBtn = document.getElementById('m-btn-save');
+            if(DeviceState.modalFocusIdx === 0) { cBtn.classList.add('selected'); sBtn.classList.remove('selected'); }
+            else { sBtn.classList.add('selected'); cBtn.classList.remove('selected'); }
+        }
+
+        function convertFileImageToBase64Block(file) {
+            return new Promise((resolve) => {
+                if(!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function commitModalInputEntry() {
+            const txType = DeviceState.modalType;
+            const targetId = DeviceState.modalPayloadId;
+
+            if (txType === 'create-playlist') {
+                const name = document.getElementById('m-field-plname').value.trim();
+                const artFile = document.getElementById('m-field-plart').files[0];
+                if(!name) return alert("Playlist title field is empty.");
+
+                const artData = await convertFileImageToBase64Block(artFile);
+                const transaction = storageIndexedDb.transaction(['playlists'], 'readwrite');
+                transaction.objectStore('playlists').add({ name, artData });
+                transaction.oncomplete = () => { closeModalOverlay(); refreshApplicationEngineMetrics(); };
+            }
+            else if (txType === 'import-track') {
+                const audioFile = document.getElementById('m-field-tkaudio').files[0];
+                let title = document.getElementById('m-field-tktitle').value.trim();
+                let artist = document.getElementById('m-field-tkartist').value.trim();
+                let album = document.getElementById('m-field-tkalbum').value.trim();
+                const plSelect = document.getElementById('m-field-tkplaylist').value;
+                const artFile = document.getElementById('m-field-tkart').files[0];
+
+                if (!audioFile) return alert("Please select an MP3 file.");
+                
+                if (!title) title = audioFile.name.replace(/\.[^/.]+$/, "");
+                if (!artist) artist = "Unknown Artist";
+                if (!album) album = "Local Collection";
+
+                const artData = await convertFileImageToBase64Block(artFile);
+                const assignedPlaylistId = plSelect === 'none' ? null : Number(plSelect);
+
+                const transaction = storageIndexedDb.transaction(['tracks'], 'readwrite');
+                transaction.objectStore('tracks').add({
+                    title, artist, album, playlistId: assignedPlaylistId, audioBlob: audioFile, artData, sortOrder: DeviceState.tracks.length
+                });
+                transaction.oncomplete = () => { closeModalOverlay(); refreshApplicationEngineMetrics(); };
+            }
+            else if (txType === 'edit-playlist') {
+                const name = document.getElementById('m-field-plname').value.trim();
+                const artFile = document.getElementById('m-field-plart').files[0];
+                if(!name) return alert("Title space cannot be blank.");
+
+                const artData = await convertFileImageToBase64Block(artFile);
+                const transaction = storageIndexedDb.transaction(['playlists'], 'readwrite');
+                const store = transaction.objectStore('playlists');
+                
+                store.get(targetId).onsuccess = (e) => {
+                    const record = e.target.result;
+                    if(record) {
+                        record.name = name;
+                        if(artData) record.artData = artData;
+                        store.put(record);
+                    }
+                };
+                transaction.oncomplete = () => { closeModalOverlay(); refreshApplicationEngineMetrics(); };
+            }
+            else if (txType === 'edit-track') {
+                const title = document.getElementById('m-field-tktitle').value.trim();
+                const artist = document.getElementById('m-field-tkartist').value.trim();
+                const album = document.getElementById('m-field-tkalbum').value.trim();
+                const plSelect = document.getElementById('m-field-tkplaylist').value;
+                const artFile = document.getElementById('m-field-tkart').files[0];
+
+                if(!title) return alert("Audio files require title metadata.");
+                const artData = await convertFileImageToBase64Block(artFile);
+                const assignedPlaylistId = plSelect === 'none' ? null : Number(plSelect);
+
+                const transaction = storageIndexedDb.transaction(['tracks'], 'readwrite');
+                const store = transaction.objectStore('tracks');
+
+                store.get(targetId).onsuccess = (e) => {
+                    const record = e.target.result;
+                    if(record) {
+                        record.title = title;
+                        record.artist = artist || 'Unknown Artist';
+                        record.album = album || 'Single Track';
+                        record.playlistId = assignedPlaylistId;
+                        if(artData) record.artData = artData;
+                        store.put(record);
+                    }
+                };
+                transaction.oncomplete = () => { 
+                    closeModalOverlay(); 
+                    if(DeviceState.selectedPlaylistId) {
+                        DeviceState.workingSubset = DeviceState.tracks.filter(t => t.playlistId === DeviceState.selectedPlaylistId);
+                    }
+                    refreshApplicationEngineMetrics(); 
+                };
+            }
+        }
+
+        // --- Database Deletion Sequences ---
+        function erasePlaylistBlock(id) {
+            if(!confirm("Erase playlist? Tracks will remain in the library.")) return;
+            const transaction = storageIndexedDb.transaction(['playlists'], 'readwrite');
+            transaction.objectStore('playlists').delete(id);
+            transaction.oncomplete = () => { stepBackHierarchy(); refreshApplicationEngineMetrics(); };
+        }
+
+        function eraseTrackFileRecord(id) {
+            if(!confirm("Permanently delete this track file?")) return;
+            const transaction = storageIndexedDb.transaction(['tracks'], 'readwrite');
+            transaction.objectStore('tracks').delete(id);
+            transaction.oncomplete = () => { stepBackHierarchy(); refreshApplicationEngineMetrics(); };
+        }
+
+        // --- Mechanical Click Wheel Radial Physics Engine ---
+        const UIWheel = document.getElementById('click-wheel');
+        
+        UIWheel.addEventListener('pointerdown', (e) => {
+            if (e.target.id === 'center-button' || e.target.classList.contains('wheel-label')) return;
+            DeviceState.wheelTracking = true;
+            const bounds = UIWheel.getBoundingClientRect();
+            const cx = bounds.left + bounds.width / 2;
+            const cy = bounds.top + bounds.height / 2;
+            DeviceState.wheelStartAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+            DeviceState.wheelCumAngle = 0;
+            UIWheel.setPointerCapture(e.pointerId);
+        });
+
+        UIWheel.addEventListener('pointermove', (e) => {
+            if(!DeviceState.wheelTracking) return;
+            const bounds = UIWheel.getBoundingClientRect();
+            const cx = bounds.left + bounds.width / 2;
+            const cy = bounds.top + bounds.height / 2;
+            const currentAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+            
+            let delta = currentAngle - DeviceState.wheelStartAngle;
+            DeviceState.wheelStartAngle = currentAngle;
+
+            if (delta > Math.PI) delta -= 2 * Math.PI;
+            if (delta < -Math.PI) delta += 2 * Math.PI;
+
+            DeviceState.wheelCumAngle += delta;
+
+            if (Math.abs(DeviceState.wheelCumAngle) >= DeviceState.wheelStepThreshold) {
+                const steps = Math.trunc(DeviceState.wheelCumAngle / DeviceState.wheelStepThreshold);
+                DeviceState.wheelCumAngle %= DeviceState.wheelStepThreshold;
+                executeRadialMenuTraversal(steps);
+            }
+        });
+
+        const releasePointerCapture = () => { DeviceState.wheelTracking = false; };
+        UIWheel.addEventListener('pointerup', releasePointerCapture);
+        UIWheel.addEventListener('pointercancel', releasePointerCapture);
+
+        function executeRadialMenuTraversal(steps) {
+            if(DeviceState.modalActive) {
+                let target = DeviceState.modalFocusIdx + (steps > 0 ? 1 : -1);
+                if(target < 0) target = 0; if(target > 1) target = 1;
+                if(target !== DeviceState.modalFocusIdx) {
+                    DeviceState.modalFocusIdx = target; fireSystemDeviceHapticTick(); refreshModalActionBarUI();
+                }
+                return;
+            }
+
+            if(DeviceState.currentMenu === 'nowplaying') return;
+
+            let boundary = DeviceState.menuItems.length;
+            if(DeviceState.currentMenu === 'coverflow') {
+                boundary = DeviceState.tracks.length > 0 ? DeviceState.tracks.length : 1;
+            }
+
+            if(boundary <= 1) return;
+
+            let targetIndex = DeviceState.selectedIndex + steps;
+            while(targetIndex < 0) targetIndex += boundary;
+            while(targetIndex >= boundary) targetIndex -= boundary;
+
+            if (targetIndex !== DeviceState.selectedIndex) {
+                DeviceState.selectedIndex = targetIndex;
+                fireSystemDeviceHapticTick();
+                
+                if(DeviceState.currentMenu === 'coverflow') {
+                    const slider = document.querySelector('.coverflow-slider');
+                    const dataset = DeviceState.tracks.length > 0 ? DeviceState.tracks : [{title: 'No Audio Tracks', artist: 'Import Music Via All Songs Menu'}];
+                    if(slider) {
+                        recalculate3DCoverflowVectors(slider, dataset.length);
+                        refreshCoverFlowFooterMetadata(dataset[targetIndex]);
+                    }
+                } else {
+                    renderDisplayRouter();
+                }
+            }
+        }
+
+        // --- Hardware Mapping Action Listeners ---
+        const inputControls = [
+            { id: 'center-button', run: handlePrimarySelectAction },
+            { id: 'w-menu', run: stepBackHierarchy },
+            { id: 'w-playpause', run: togglePlaybackStateDriver },
+            { id: 'w-forward', run: () => jumpPlaybackOffset(1) },
+            { id: 'w-backward', run: () => jumpPlaybackOffset(-1) }
+        ];
+
+        inputControls.forEach(item => {
+            const el = document.getElementById(item.id);
+            el.addEventListener('pointerdown', (e) => e.stopPropagation());
+            el.addEventListener('click', (e) => { e.stopPropagation(); item.run(); });
+        });
+
+        document.getElementById('m-btn-cancel').addEventListener('click', (e) => { e.stopPropagation(); stepBackHierarchy(); });
+        document.getElementById('m-btn-save').addEventListener('click', (e) => { e.stopPropagation(); commitModalInputEntry(); });
+
+        async function refreshApplicationEngineMetrics() {
+            if(!storageIndexedDb) return;
+            const plStore = storageIndexedDb.transaction(['playlists'], 'readonly').objectStore('playlists');
+            plStore.getAll().onsuccess = (e) => {
+                DeviceState.playlists = e.target.result || [];
+                const tkStore = storageIndexedDb.transaction(['tracks'], 'readonly').objectStore('tracks');
+                tkStore.getAll().onsuccess = (ev) => {
+                    const unsortedTracks = ev.target.result || [];
+                    DeviceState.tracks = unsortedTracks.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+                    renderDisplayRouter();
+                };
+            };
+        }
+
+        // --- System Utilities Module: Injection Tools ---
+        async function seedMockAssetEngine() {
+            fireSystemDeviceHapticTick();
+            const textContainer = document.getElementById('screen-body');
+            textContainer.innerHTML = '<div class="menu-header" style="text-align:center;">Compiling Mock Binary Blobs...</div>';
+
+            const base64SilentMp3Chunk = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAD";
+            const mockBlob = await fetch(base64SilentMp3Chunk).then(r => r.blob());
+
+            const mockTracks = [
+                { title: 'Sublime Light', artist: 'Satori Dream', album: 'Echoes of Autumn', art: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=300&q=80' },
+                { title: 'Velocity Drive', artist: 'Neon Cyberpunk', album: 'Metropolis Core', art: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=300&q=80' },
+                { title: 'Midnight Coffee', artist: 'Lo-Fi Chill Syndicate', album: 'Vapor Wave Escape', art: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80' }
+            ];
+
+            const tx = storageIndexedDb.transaction(['tracks', 'playlists'], 'readwrite');
+            tx.objectStore('playlists').add({ name: 'Chill Beats Essentials', artData: mockTracks[2].art });
+
+            for(let idx = 0; idx < mockTracks.length; idx++) {
+                const track = mockTracks[idx];
+                let conversionArt64 = null;
+                try {
+                    const res = await fetch(track.art);
+                    const b = await res.blob();
+                    conversionArt64 = await new Promise(r => {
+                        const reader = new FileReader(); reader.onloadend = () => r(reader.result); reader.readAsDataURL(b);
+                    });
+                } catch(e) {}
+
+                tx.objectStore('tracks').add({
+                    title: track.title, artist: track.artist, album: track.album, playlistId: 1, audioBlob: mockBlob, artData: conversionArt64, sortOrder: idx
+                });
+            }
+
+            tx.oncomplete = () => {
+                alert("Sample media written into memory sandbox successfully.");
+                refreshApplicationEngineMetrics();
+            };
+        }
+
+        function purgeApplicationEngineData() {
+            fireSystemDeviceHapticTick();
+            if(!confirm("Permanently wipe your custom imported library data?")) return;
+            const tx = storageIndexedDb.transaction(['tracks', 'playlists'], 'readwrite');
+            tx.objectStore('tracks').clear();
+            tx.objectStore('playlists').clear();
+            tx.oncomplete = () => {
+                alert("Memory databases cleared.");
+                DeviceState.tracks = [];
+                DeviceState.playlists = [];
+                DeviceState.workingSubset = [];
+                DeviceState.activeTrackIndex = -1;
+                audioEngineContext.src = "";
+                routeToScreenView('main', false);
+            };
+        }
+
+        // --- System Boot Initializer ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            runSystemSynchronizedClock();
+            try {
+                await initializeStorageDatabase();
+                await refreshApplicationEngineMetrics();
+            } catch(e) {
+                console.error("Engine storage runtime fault", e);
+            }
+            renderDisplayRouter();
+        });
+    </script>
+</body>
+</html>
